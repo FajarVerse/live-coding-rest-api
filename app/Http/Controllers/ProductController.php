@@ -20,21 +20,21 @@ class ProductController extends Controller
         ], 200);
     }
 
-    public function show(Product $product)  {
-        $data = Product::find($product);
+    public function show(int $id)
+    {
+        $data = Product::find($id);
 
         if (!$data) {
             return response()->json([
-                'message' => 'Product is not found'
+                'message' => 'Product is not found',
             ], 404);
         }
 
-        response()->json([
+        return response()->json([
             'message' => 'Product get by id successfully',
-            'data' => $product
+            'data' => $data,
         ], 200);
     }
-
 
     public function store(AddProductRequest $request)
     {
@@ -42,13 +42,13 @@ class ProductController extends Controller
 
             if ($request->stock < 0) {
                 return response()->json([
-                    'Message' => 'Stock is invalid.'
+                    'Message' => 'Stock is invalid.',
                 ], 400);
             }
 
-            if ($request->price  < 0) {
+            if ($request->price < 0) {
                 return response()->json([
-                    'Message' => 'Stock is invalid.'
+                    'Message' => 'Stock is invalid.',
                 ], 400);
             }
 
@@ -57,11 +57,12 @@ class ProductController extends Controller
                 'description' => $request->description,
                 'stock' => $request->stock,
                 'price' => $request->price,
+                'picture' => '',
             ]);
 
-            if ($request->hasFile('image')) {
-                $path = $request->file('image')->store('product-picture', 'public');
-
+            if ($request->hasFile('picture')) {
+                $file = $request->file('picture');
+                $path = Storage::disk('public')->put('product-picture', $file);
                 $product->update(['picture' => $path]);
             }
 
@@ -70,30 +71,30 @@ class ProductController extends Controller
 
         return response()->json([
             'message' => 'Product created successfully',
-            'data' => $product
+            'data' => $product,
         ], 201);
     }
 
-    public function update(UpdateProductRequest $request, string $id)
+    public function update(UpdateProductRequest $request, int $id)
     {
-        $product  = DB::transaction(function () use ($request, $id) {
+        $product = DB::transaction(function () use ($request, $id) {
             $product = Product::findOrFail($id);
 
             $product->update([
                 'name' => $request->name,
                 'description' => $request->description,
                 'price' => $request->price,
-                'stock' => $request->stock
+                'stock' => $request->stock,
             ]);
 
-            if ($request->hasFile('image')) {
+            if ($request->hasFile('picture')) {
                 if ($product->image) {
                     Storage::disk('public')->delete($product->image);
                 }
 
-                $path = $request->file('image')->store('product-picture', 'public');
+                $path = $request->file('picture')->store('product-picture', 'public');
 
-                $product->update(['image' => $path]);
+                $product->update(['picture' => $path]);
             }
 
             return $product;
@@ -101,18 +102,25 @@ class ProductController extends Controller
 
         return response()->json([
             'message' => 'Product updated successfully',
-            'data' => $product
+            'data' => $product,
         ], 200);
     }
 
-    public function destroy(Product $product) {
-        {
-            $product->delete();
+    public function destroy(int $id)
+    {
+        $product = Product::find($id);
 
+        if (!$product) {
             return response()->json([
-                'message' => 'Product deleted successfully',
-                'data' => 'ok'
-            ], 200);
+                'message' => 'Product is not found'
+            ], 404);
         }
+
+        $product->delete();
+
+        return response()->json([
+            'message' => 'Product deleted successfully',
+        ], 200);
+
     }
 }
