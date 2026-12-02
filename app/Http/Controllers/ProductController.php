@@ -80,6 +80,12 @@ class ProductController extends Controller
         $product = DB::transaction(function () use ($request, $id) {
             $product = Product::findOrFail($id);
 
+            if (!$product) {
+                return response()->json([
+                    'message' => 'Product is not found.'
+                ]);
+            }
+
             $product->update([
                 'name' => $request->name,
                 'description' => $request->description,
@@ -92,8 +98,8 @@ class ProductController extends Controller
                     Storage::disk('public')->delete($product->image);
                 }
 
-                $path = $request->file('picture')->store('product-picture', 'public');
-
+                $file = $request->file('picture');
+                $path = Storage::disk('public')->put('product-picture', $file);
                 $product->update(['picture' => $path]);
             }
 
