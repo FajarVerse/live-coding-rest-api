@@ -23,7 +23,7 @@ class UpdateProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'string' ,'min:3'],
+            'name' => ['sometimes', 'string', 'min:3'],
             'description' => ['sometimes', 'string', 'min:10'],
             'stock' => ['sometimes', 'numeric', 'min:1'],
             'price' => ['sometimes', 'numeric', 'min:1'],
@@ -31,7 +31,7 @@ class UpdateProductRequest extends FormRequest
         ];
     }
 
-        public function messages()
+    public function messages()
     {
         return [
             'name.string' => 'Product name only string.',

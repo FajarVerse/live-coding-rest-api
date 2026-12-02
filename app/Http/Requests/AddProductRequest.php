@@ -25,7 +25,7 @@ class AddProductRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:3'],
-            'description' =>['required', 'string', 'min:10'],
+            'description' => ['required', 'string', 'min:10'],
             'price' => ['required', 'numeric', 'min:1'],
             'stock' => ['required', 'numeric', 'min:1'],
             'picture' => ['required', 'file', 'mimes:png,jpg,jpeg', 'max:2048'],

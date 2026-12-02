@@ -9,5 +9,4 @@ Route::prefix('products')->controller(ProductController::class)->group(function 
     Route::post('', [ProductController::class, 'store']);
     Route::put('/{product}', [ProductController::class, 'update']);
     Route::delete('', [ProductController::class, 'destroy']);
-})
-?>
+});
